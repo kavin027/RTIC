@@ -1,12 +1,12 @@
 # RTIC
 
-Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-submission-v1](https://github.com/kavin027/RTIC/tree/kais-submission-v1). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
+Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-submission-v2](https://github.com/kavin027/RTIC/tree/kais-submission-v2). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
 
 ## Reproduce Table 4 and its paired intervals
 
 Download the tagged repository (GitHub's **Code → Download ZIP** on the tag also works):
 
-    git clone --branch kais-submission-v1 --depth 1 https://github.com/kavin027/RTIC.git RTIC-submission
+    git clone --branch kais-submission-v2 --depth 1 https://github.com/kavin027/RTIC.git RTIC-submission
     cd RTIC-submission
 
 Use Python 3.13 (tested with 3.13.14) and create a fresh environment:
@@ -56,3 +56,7 @@ python classify.py bank.npz exact.npy --method exact
 The NPY files contain one predicted label per query in input order. Exact search enumerates all triples in each class. For G2 or G3, use `--budget 2` or `--budget 3`. Each additional projection uses another third vertex for the same selected segment.
 
 The original geometry, encoding, timing and Cambridge scripts are in [experiment](experiment/). The [historical README](https://github.com/kavin027/RTIC/tree/60e4f31) documents the earlier protocol.
+
+## Matched candidate pools (Table 18)
+
+The same --all command verifies all 13 rows, the catalog-level win counts, and paired intervals for the two search comparisons. The companion includes aggregate joint-correctness counts, saved bootstrap contrasts, accuracy, macro recall and cached-vector timings. No topic titles or individual city records are included.
