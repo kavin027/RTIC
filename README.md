@@ -1,13 +1,13 @@
 # RTIC
 
-Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-clean6-v1](https://github.com/kavin027/RTIC/tree/kais-clean6-v1). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
+Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-submission-v1](https://github.com/kavin027/RTIC/tree/kais-submission-v1). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
 
 ## Reproduce Table 4 and its paired intervals
 
 Download the tagged repository (GitHub's **Code → Download ZIP** on the tag also works):
 
-    git clone --branch kais-clean6-v1 --depth 1 https://github.com/kavin027/RTIC.git RTIC-clean6
-    cd RTIC-clean6
+    git clone --branch kais-submission-v1 --depth 1 https://github.com/kavin027/RTIC.git RTIC-submission
+    cd RTIC-submission
 
 Use Python 3.13 (tested with 3.13.14) and create a fresh environment:
 
@@ -34,7 +34,7 @@ After installing dependencies the analysis runs locally on CPU without network a
 | Full | 12,793 / 12,776 / 13,334 / 13,327 | 2.886 [2.391, 3.366] | 2.762 [2.240, 3.272] |
 | Up to ten per class | 10,638 / 10,635 / 10,964 / 10,953 | 1.702 [1.286, 2.144] | 1.629 [1.212, 2.071] |
 
-A and B select by individual proximity. C and D select conditionally on the current mixture. A and C use sequential weights; B and D refit on the selected indices. Point estimates use paired correctness data or permitted aggregate counts. For the primary intervals, the code resamples the nonmunicipal inputs and combines them with saved municipal cluster-bootstrap draws using the original catalog weights. Both budgets reuse the same requests. Regenerating city draws from linked records requires access beyond this public archive.
+Table 4 names the four readouts A (Near3-Seq), B (Near3), C (Seq3) and D (RTIC-R1). A and B select by individual proximity. C and D select conditionally on the current mixture. A and C use sequential weights; B and D refit on the selected indices. Point estimates use paired correctness data or permitted aggregate counts. For the primary intervals, the code resamples the nonmunicipal inputs and combines them with saved municipal cluster-bootstrap draws using the original catalog weights. Both budgets reuse the same requests. Regenerating city draws from linked records requires access beyond this public archive.
 
 ## Audit individual tables
 
