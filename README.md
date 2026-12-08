@@ -1,6 +1,48 @@
 # RTIC
 
-Code accompanying *Selecting and combining examples for frozen-encoder intent classification and service categorization*, by Lei Zhang. RTIC represents an intent by the union of triangles spanned by its registered examples. RTIC-G1 selects up to three examples per intent for each query. RTIC-Exact searches the entire union.
+Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-clean6-v1](https://github.com/kavin027/RTIC/tree/kais-clean6-v1). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
+
+## Reproduce Table 4 and its paired intervals
+
+Download the tagged repository (GitHub's **Code → Download ZIP** on the tag also works):
+
+    git clone --branch kais-clean6-v1 --depth 1 https://github.com/kavin027/RTIC.git RTIC-clean6
+    cd RTIC-clean6
+
+Use Python 3.13 (tested with 3.13.14) and create a fresh environment:
+
+    python -m venv .venv
+
+On Windows PowerShell:
+
+    .\.venv\Scripts\python.exe -m pip install -r reproduction/requirements.txt
+    .\.venv\Scripts\python.exe -B reproduce.py --all --output results
+
+On Linux or macOS:
+
+    .venv/bin/python -m pip install -r reproduction/requirements.txt
+    .venv/bin/python -B reproduce.py --all --output results
+
+After installing dependencies the analysis runs locally on CPU without network access, training or model downloads. Omit `--all` to run only the main table. Give each run a new or empty results directory.
+
+* `results/table4.tex` is regenerated from the public inputs and compared to the printed table body.
+* `results/table4.csv` contains the unrounded accuracy cells, contrasts, net counts and intervals.
+* `results/paired_intervals.csv` contains the four adjusted direct comparisons in percentage points. The intervals have nominal simultaneous 95% coverage for the family of four (central 98.75% per comparison). Other contrast intervals in Table 4 are pointwise 95%.
+
+| Registry (19,334 requests each) | Correct A / B / C / D | C − B, pp [adjusted interval] | D − A, pp [adjusted interval] |
+|---|---|---|---|
+| Full | 12,793 / 12,776 / 13,334 / 13,327 | 2.886 [2.391, 3.366] | 2.762 [2.240, 3.272] |
+| Up to ten per class | 10,638 / 10,635 / 10,964 / 10,953 | 1.702 [1.286, 2.144] | 1.629 [1.212, 2.071] |
+
+A and B select by individual proximity. C and D select conditionally on the current mixture. A and C use sequential weights; B and D refit on the selected indices. Point estimates use paired correctness data or permitted aggregate counts. For the primary intervals, the code resamples the nonmunicipal inputs and combines them with saved municipal cluster-bootstrap draws using the original catalog weights. Both budgets reuse the same requests. Regenerating city draws from linked records requires access beyond this public archive.
+
+## Audit individual tables
+
+Inside `reproduction/ESM_1.zip`, `ANALYSIS-GUIDE.md` and `table_map.csv` map displays to inputs, code and verification levels. Running `python -B verify_release.py` in the extracted archive runs the same full numerical audit. `clean-pdf.sha256` identifies the corresponding manuscript PDF. The analysis reuses the clean6 predictions and resampling results. Historical external comparisons are distributed as 100 numerical rows in `base-inputs.zip` under `historical/external-readouts.csv`.
+
+## Earlier classifier implementation
+
+The original classifier below operates on user-supplied vectors. The matched four-head experiment uses the reproduction commands above.
 
 ## Classify your own vectors
 
@@ -13,19 +55,4 @@ python classify.py bank.npz exact.npy --method exact
 
 The NPY files contain one predicted label per query in input order. Exact search enumerates all triples in each class. For G2 or G3, use `--budget 2` or `--budget 3`. Each additional projection uses another third vertex for the same selected segment.
 
-## Experiment code
-
-- `experiment/geometry_kernels.py` contains the segment and triangle projections, budgeted search and exhaustive search.
-- `experiment/encode.py` encodes the ordered Cambridge texts using a local BGE or MPNet model. Encoding additionally requires PyTorch and Transformers.
-- `experiment/readout.py`, `exact_geometry.py`, `timing.py` and `statistics_audit.py` implement the Cambridge readouts, exact check, latency measurement and paired summaries. These scripts use the ordered inputs and auxiliary ledgers described with the paper. The aggregate verification path only requires NumPy. Put `verify_aggregate.py` beside `weekly-counts.csv` and `reference.csv` from Online Resource 1 and run `python -B verify_aggregate.py`.
-- The code release contains no municipal ticket texts, identifiers, per-ticket predictions, embeddings or model weights. External generative baseline configurations are reported in the manuscript appendix.
-
-## Comparison settings
-
-The seven-catalog comparison uses the full registry and a cap of ten examples per intent, with identical registries and queries for methods within each budget. English and Chinese use frozen BGE-base-en-v1.5 and BGE-base-zh-v1.5, respectively. Cambridge BGE uses the first token, a 512-token limit and no query prefix. Cambridge MPNet uses masked mean pooling and a 384-token limit. The Cambridge scoring scripts use previously normalized FP64 vectors directly.
-
-RTIC-G1 admits all registrations, caps support at three and projects onto at most one final face per intent. The segment projection retains its first endpoint at squared lengths at most 1e-15. A triangle with Gram determinant at most 1e-14 falls back to its edges. Matched edge and filled-face ablations share the selected vertices.
-
-For the retrieval comparator, weighted k-NN sums exp((cosine − maximum cosine)/T) by class. The selection grid crossed k in {3,5,11,21} with T in {0.03,0.10}. The multi-prototype alternative used 1, 2, 4, 8 or 16 spherical centers per class, farthest-first initialization and at most 12 Lloyd updates. Equal-weight mean BANKING77/HWU64 accuracy selected the configuration, breaking ties by mean macro recall. The selected weighted 11-NN uses T=0.03.
-
-Seven-catalog paired accuracy intervals use 10,000 draws stratified by reference intent with fixed test counts. Dialogue and municipal comparisons resample whole conversations and calendar weeks, respectively. For seven-catalog latency, sample 128 evenly spaced requests and warm each method. Take the median of three passes per request before computing P95. The geometric ablation rotates the search methods on one CPU thread using cached embeddings. The end-to-end benchmark starts from raw text, batch size one, and includes the GPU generator when applicable. The interleaved BANKING77/HWU64 comparison measures G1, 4-NN and SCA in the same session. Other cells use separate sessions and can reflect concurrent load.
+The original geometry, encoding, timing and Cambridge scripts are in [experiment](experiment/). The [historical README](https://github.com/kavin027/RTIC/tree/60e4f31) documents the earlier protocol.
