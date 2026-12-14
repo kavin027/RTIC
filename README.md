@@ -1,12 +1,12 @@
 # RTIC
 
-Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-submission-v2](https://github.com/kavin027/RTIC/tree/kais-submission-v2). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
+Reproduction materials for *Example selection and coefficient fitting in frozen-encoder classification: a matched empirical study*, by Lei Zhang. The fixed version is [kais-submission-v3](https://github.com/kavin027/RTIC/tree/kais-submission-v3). The journal supplement uses the [same numerical archive](reproduction/ESM_1.zip) and [SHA-256](reproduction/ESM_1.sha256).
 
 ## Reproduce Table 4 and its paired intervals
 
 Download the tagged repository (GitHub's **Code → Download ZIP** on the tag also works):
 
-    git clone --branch kais-submission-v2 --depth 1 https://github.com/kavin027/RTIC.git RTIC-submission
+    git clone --branch kais-submission-v3 --depth 1 https://github.com/kavin027/RTIC.git RTIC-submission
     cd RTIC-submission
 
 Use Python 3.13 (tested with 3.13.14) and create a fresh environment:
@@ -44,7 +44,18 @@ Inside `reproduction/ESM_1.zip`, `ANALYSIS-GUIDE.md` and `table_map.csv` map dis
 
 The original classifier below operates on user-supplied vectors. The matched four-head experiment uses the reproduction commands above.
 
-## Classify your own vectors
+## New analyses in v3
+
+The same --all command checks the 48 new entries of Table 5, replays the matched-pool contrasts of Table 18, and verifies the third-choice comparison in Table 19. It also runs small numerical fixtures and verifies archived geometry, historical release and service aggregates. The primary comparisons on six natural intent catalogs of Residual against Nearest and Spread are retrospective. They did not clear the adjusted criterion. Use the exact release archive and consult each module's README for its verification level.
+
+To use the new readouts on your own authorized embeddings, extract reproduction/ESM_1.zip and run the following inside the extracted directory.
+
+    python -B third-choice/check_selector.py
+    python -B third-choice/check_selector.py samples.npz
+
+Input x and q are normalized matrices. The integer array cuts starts at zero and records the cumulative number of registrations after each class. Output lists predicted class positions for the three fixed-pair controls and five additional readouts. Optional Numba acceleration uses the environment in experiment/environment.lock. The script and example tests are included in the archive and in the third_choice directory of this repository. No ticket-level data are needed for the public checks.
+
+## Earlier G1 and exhaustive readouts
 
 Install the numerical dependencies with `python -m pip install -r experiment/environment.lock`. Store the registration embeddings as `x` (N × d), their intent IDs as `labels` (N strings or integers), and query embeddings as `q` (M × d) in one NumPy NPZ file. Encode both sets with the same encoder. The entry point normalizes nonzero vectors in double precision, preserves input order within an intent, and uses first appearance to define catalog order in a tie.
 
